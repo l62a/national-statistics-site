@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldStats Atlas — National Statistics Explorer</title>
+<meta name="description" content="Explore real national statistics for 30 countries: population, GDP, GDP per capita, life expectancy, area, growth and urban share. Source: World Bank WDI. Works fully offline.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top"><span class="brand-mark">◈</span> WorldStats <b>Atlas</b></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#rankings">Rankings</a>
+      <a href="#compare">Compare</a>
+      <a href="#country">Country</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <section class="hero" id="overview">
+    <p class="eyebrow">30 countries &middot; Real figures &middot; World Bank WDI</p>
+    <h1>National statistics,<br>side by side.</h1>
+    <p class="lede">Population, GDP, income per person, life expectancy, land area, growth and
+    urban share for the world&rsquo;s largest and most-watched economies &mdash; searchable,
+    sortable and comparable. Every number is labelled with its source and year.
+    This page needs no internet connection: all data and charts are built in.</p>
+    <div class="kpis" id="kpis"><!-- filled by app.js --></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-charts">
+    <h2 id="h-charts">At a glance</h2>
+    <p class="sub">Top 10 by population and by GDP (2024), and how the six most populous
+    countries grew between 2015 and 2024.</p>
+    <div class="charts">
+      <figure class="chart-card">
+        <figcaption>Top 10 &mdash; Population, 2024</figcaption>
+        <canvas id="chart-pop" width="640" height="360" role="img"
+          aria-label="Bar chart of the ten largest populations in 2024"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption>Top 10 &mdash; GDP, 2024 (US$ trillion)</figcaption>
+        <canvas id="chart-gdp" width="640" height="360" role="img"
+          aria-label="Bar chart of the ten largest GDPs in 2024"></canvas>
+      </figure>
+      <figure class="chart-card wide">
+        <figcaption>Population trend 2015&ndash;2024 (millions)</figcaption>
+        <canvas id="chart-trend" width="960" height="380" role="img"
+          aria-label="Line chart of population 2015 to 2024 for India, China, United States, Indonesia, Nigeria and Brazil"></canvas>
+        <div class="legend" id="trend-legend"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="panel" id="rankings" aria-labelledby="h-rank">
+    <h2 id="h-rank">Rankings &mdash; all 30 countries</h2>
+    <p class="sub">Type to search by name, capital or ISO code. Pick a region to filter.
+    Click any column heading to sort; click a row to open that country&rsquo;s profile.
+    Units: population in people, GDP in current US$, area in sq. km, density in people per sq. km.</p>
+    <div class="controls">
+      <label class="search">Search
+        <input id="q" type="search" placeholder="e.g. Japan, Cairo, BRA&hellip;" autocomplete="off">
+      </label>
+      <label>Region
+        <select id="region">
+          <option value="">All regions</option>
+          <option>Africa</option>
+          <option>Asia</option>
+          <option>Europe</option>
+          <option>North America</option>
+          <option>Oceania</option>
+          <option>South America</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="pop-desc">Population (largest first)</option>
+          <option value="pop-asc">Population (smallest first)</option>
+          <option value="gdp-desc">GDP (largest first)</option>
+          <option value="gdppc-desc">GDP per capita (highest first)</option>
+          <option value="gdppc-asc">GDP per capita (lowest first)</option>
+          <option value="life-desc">Life expectancy (longest first)</option>
+          <option value="life-asc">Life expectancy (shortest first)</option>
+          <option value="area-desc">Area (largest first)</option>
+          <option value="density-desc">Density (highest first)</option>
+          <option value="growth-desc">GDP growth (fastest first)</option>
+          <option value="name-asc">Name (A&ndash;Z)</option>
+        </select>
+      </label>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="table-scroll">
+      <table id="table">
+        <thead>
+          <tr>
+            <th data-key="rank">#</th>
+            <th data-key="name">Country</th>
+            <th data-key="capital">Capital</th>
+            <th data-key="region">Region</th>
+            <th data-key="pop" class="num">Pop. &rsquo;24</th>
+            <th data-key="gdp" class="num">GDP &rsquo;24</th>
+            <th data-key="gdppc" class="num">GDP/cap &rsquo;24</th>
+            <th data-key="life" class="num">Life &rsquo;23</th>
+            <th data-key="area" class="num">Area &rsquo;24</th>
+            <th data-key="density" class="num">Density</th>
+            <th data-key="growth" class="num">Growth &rsquo;24</th>
+            <th data-key="urban" class="num">Urban &rsquo;24</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"><!-- filled by app.js --></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>No country matches that search. Try another name, capital or code.</p>
+  </section>
+
+  <section class="panel" id="compare" aria-labelledby="h-compare">
+    <h2 id="h-compare">Compare countries</h2>
+    <p class="sub">Pick two or three countries and one indicator. The chart and the table
+    update together; the best value in each row is highlighted.</p>
+    <div class="controls">
+      <label>Country A
+        <select id="cmp-a"></select>
+      </label>
+      <label>Country B
+        <select id="cmp-b"></select>
+      </label>
+      <label>Country C
+        <select id="cmp-c"></select>
+      </label>
+      <label>Indicator
+        <select id="cmp-metric">
+          <option value="pop">Population</option>
+          <option value="gdp">GDP (US$)</option>
+          <option value="gdppc">GDP per capita (US$)</option>
+          <option value="life">Life expectancy (years)</option>
+          <option value="area">Area (sq. km)</option>
+          <option value="density">Density (people / sq. km)</option>
+          <option value="growth">GDP growth (%)</option>
+          <option value="urban">Urban population (%)</option>
+        </select>
+      </label>
+    </div>
+    <div class="compare-grid">
+      <figure class="chart-card">
+        <figcaption id="cmp-caption">Comparison chart</figcaption>
+        <canvas id="chart-compare" width="640" height="360" role="img"
+          aria-label="Bar chart comparing the selected countries on the chosen indicator"></canvas>
+      </figure>
+      <div class="table-scroll">
+        <table id="cmp-table">
+          <thead><tr><th>Indicator</th><th id="cmp-h-a">A</th><th id="cmp-h-b">B</th><th id="cmp-h-c">C</th></tr></thead>
+          <tbody id="cmp-tbody"><!-- filled by app.js --></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="country" aria-labelledby="h-country">
+    <h2 id="h-country">Country profile</h2>
+    <p class="sub">One country, every indicator on this site, plus where it ranks among the 30.</p>
+    <div class="controls">
+      <label>Choose a country
+        <select id="profile-select"></select>
+      </label>
+    </div>
+    <div id="profile"><!-- filled by app.js --></div>
+  </section>
+
+  <section class="panel" id="sources" aria-labelledby="h-sources">
+    <h2 id="h-sources">Sources &amp; method</h2>
+    <div id="source-list"><!-- filled by app.js --></div>
+    <h3>How to read this site</h3>
+    <ul class="notes">
+      <li>All figures come from the World Bank&rsquo;s World Development Indicators, fetched
+        from the public World Bank API (api.worldbank.org) on 2026-11-28. Nothing here was
+        estimated or invented.</li>
+      <li>Life expectancy is shown for 2023 because that is the latest year the World Bank
+        publishes for that indicator; every other indicator is 2024.</li>
+      <li>GDP is in current US dollars; GDP per capita divides that GDP by the same year&rsquo;s
+        population. Density is population divided by surface area.</li>
+      <li>Population change 2015&ndash;2024 is shown only for the six most populous countries,
+        where the trend is most informative.</li>
+      <li>Capital names are reference facts: South Africa&rsquo;s administrative capital is
+        Pretoria (the legislature sits in Cape Town); the Netherlands&rsquo; seat of government
+        is The Hague, while Amsterdam is the constitutional capital.</li>
+    </ul>
+    <p class="fine">WorldStats Atlas is an independent, original site built for exploration.
+    It is not affiliated with, or endorsed by, the World Bank. World Bank data is reused
+    under its terms of use; indicator names and codes are cited for traceability.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>WorldStats Atlas &middot; Data: World Bank, World Development Indicators &middot; Retrieved 2026-11-28 &middot; Works fully offline &mdash; no network requests, no trackers, no external fonts or libraries.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
